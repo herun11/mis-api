@@ -1,0 +1,16 @@
+{
+  "name": "steakzz-frontend",
+  "version": "1.0.0",
+  "description": "Steakzz Frontend Application",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": [
+    "frontend",
+    "steakzz"
+  ],
+  "author": "",
+  "license": "ISC"
+}
