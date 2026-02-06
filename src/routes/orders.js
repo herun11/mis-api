@@ -81,37 +81,36 @@ router.post('/', (req, res) => {
 
       const orderId = this.lastID;
       let totalAmount = 0;
-      let itemsProcessed = 0;
 
-      items.forEach(item => {
-        const itemQuery = `
-          INSERT INTO order_items (order_id, menu_item_id, quantity, price)
-          VALUES (?, ?, ?, ?)
-        `;
+      // Prepare statement for inserting order items
+      const stmt = db.prepare(`
+        INSERT INTO order_items (order_id, menu_item_id, quantity, price)
+        VALUES (?, ?, ?, ?)
+      `);
 
-        db.run(itemQuery, [orderId, item.menu_item_id, item.quantity, item.price], (err) => {
+      // Insert all items using prepared statement
+      for (const item of items) {
+        stmt.run(orderId, item.menu_item_id, item.quantity, item.price);
+        totalAmount += item.price * item.quantity;
+      }
+
+      stmt.finalize((err) => {
+        if (err) {
+          db.run('ROLLBACK');
+          res.status(500).json({ error: err.message });
+          return;
+        }
+
+        // Update order total
+        db.run('UPDATE orders SET total_amount = ? WHERE id = ?', [totalAmount, orderId], (err) => {
           if (err) {
             db.run('ROLLBACK');
             res.status(500).json({ error: err.message });
             return;
           }
 
-          totalAmount += item.price * item.quantity;
-          itemsProcessed++;
-
-          if (itemsProcessed === items.length) {
-            // Update order total
-            db.run('UPDATE orders SET total_amount = ? WHERE id = ?', [totalAmount, orderId], (err) => {
-              if (err) {
-                db.run('ROLLBACK');
-                res.status(500).json({ error: err.message });
-                return;
-              }
-
-              db.run('COMMIT');
-              res.status(201).json({ id: orderId, total_amount: totalAmount, message: 'Order created successfully' });
-            });
-          }
+          db.run('COMMIT');
+          res.status(201).json({ id: orderId, total_amount: totalAmount, message: 'Order created successfully' });
         });
       });
     });
