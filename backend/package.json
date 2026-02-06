@@ -1,0 +1,17 @@
+{
+  "name": "steakzz-backend",
+  "version": "1.0.0",
+  "description": "Steakzz Backend API",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": [
+    "api",
+    "backend",
+    "steakzz"
+  ],
+  "author": "",
+  "license": "ISC"
+}
